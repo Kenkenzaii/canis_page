@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CANIS: Generation-Assisted 3D Canonicalization via an Image-Semantic Bridge</title>
+<meta name="description" content="CANIS turns arbitrarily oriented 3D objects upright and front-facing by generating a canonical proxy from one selected view and registering the object to it through image-induced semantic anchors.">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+
+<header class="top wrap">
+  <div>
+    <h1>CANIS</h1>
+    <p class="sub">Generation-Assisted 3D Canonicalization via an Image-Semantic Bridge</p>
+  </div>
+  <div class="by">
+    <p class="authors">Kendong Liu, Yuxin Yao, Junhui Hou</p>
+    <p class="aff">Department of Computer Science, City University of Hong Kong</p>
+    <p class="links"><span class="btn off" title="Link will be added with the code release">Code (soon)</span></p>
+  </div>
+</header>
+
+<figure class="wall wrap">
+  <video id="wall" autoplay muted loop playsinline preload="auto" poster="assets/img/wall_poster.webp" aria-label="Forty objects rotate from arbitrary poses into a shared upright, front-facing frame">
+    <source src="assets/video/wall.mp4" type="video/mp4">
+  </video>
+  <figcaption>Selected Toys4K <a class="cite" href="https://arxiv.org/abs/2101.07296" target="_blank" rel="noopener">(Stojanov et al., 2021)</a> objects under three random rotations each, canonicalized by CANIS.</figcaption>
+</figure>
+
+<nav class="nav" aria-label="Sections"><div class="wrap">
+  <a href="#method">Method</a><a href="#anchors">Semantic Anchors</a><a href="#results">Results</a><a href="#compare">Comparison</a><a href="#ablation">Ablation</a><a href="#robust">Robustness</a><a href="#real">Real Scans</a><a href="#generators">Generality</a><a href="#matching">Application</a><a href="#limits">Limitations</a>
+</div></nav>
+
+<main>
+<section class="tint" id="method"><div class="wrap">
+  <h2>Method</h2>
+  <p class="lead">CANIS canonicalizes a 3D object without category templates by registering it to a proxy generated in a canonical orientation. It selects an informative view of the input and generates the proxy from it, guided by the input shape. The selected view links the two shapes through semantic anchors, which constrain geometric matching and yield the canonicalizing rotation.</p>
+  <figure class="paperfig"><a href="assets/img/method.webp"><img src="assets/img/method.webp" width="3008" height="1567" alt="Overview of CANIS. First pass: view selection, image-to-3D generation and anchor-gated registration give an initial pose. Second pass: shape-guided generation and registration give the refined pose. Bottom: anchor construction."></a>
+  <figcaption>Overview of CANIS.</figcaption></figure>
+  <ol class="walk">
+    <li><div class="cell c-coral"><canvas id="w-in"></canvas></div><h3>Input</h3></li>
+    <li><div class="cell c-cream"><canvas id="w-views"></canvas><svg class="over" aria-hidden="true"><line id="w-link" stroke="#c8102e" stroke-width="1.5" stroke-dasharray="4 3"/></svg><img id="w-sel" src="assets/img/crab_sel.webp" alt="Image seen by the selected camera"></div><h3>View selection</h3></li>
+    <li><div class="cell c-sun"><img src="assets/img/crab_sel.webp" alt="Selected view of the crab"></div><h3>Selected view <i>I</i><sup>†</sup></h3></li>
+    <li><div class="cell c-sky"><canvas id="w-px"></canvas></div><h3>Canonical proxy</h3><div class="seg small" id="w-pass" role="group" aria-label="Proxy"><button type="button" aria-pressed="true">First pass</button><button type="button" aria-pressed="false">Second pass</button></div></li>
+    <li><div class="cell c-mint"><video autoplay muted loop playsinline preload="auto" poster="assets/img/crab_out.webp" aria-label="The crab turns from its input pose to the pose estimated by CANIS"><source src="assets/video/crab_out.mp4" type="video/mp4"></video></div><h3>Output</h3></li>
+  </ol>
+</div></section>
+
+<section class="wrap" id="anchors">
+  <h2>Semantic Anchors</h2>
+  <p class="lead">Each color marks one image region and its associated regions on the input and the proxy.</p>
+  <div class="stage" id="br-stage">
+    <figure><div><canvas id="br-in"></canvas></div><figcaption>Input</figcaption></figure>
+    <figure><div><canvas id="br-img"></canvas></div><figcaption>Selected view <i>I</i><sup>†</sup></figcaption></figure>
+    <figure><div><canvas id="br-px"></canvas></div><figcaption>Canonical proxy</figcaption></figure>
+    <canvas class="wires" id="br-links" aria-hidden="true"></canvas>
+  </div>
+  <div class="bar">
+    <div class="seg" id="br-pose" role="group" aria-label="Input pose"><button type="button" aria-pressed="true">Arbitrary pose</button><button type="button" aria-pressed="false">Canonicalized</button></div>
+    <div class="trace" id="br-trace" role="group" aria-label="Trace one region"></div>
+    <p class="note" id="br-note" aria-live="polite"></p>
+  </div>
+  <div class="thumbs" id="br-thumbs" role="group" aria-label="Choose an object"></div>
+</section>
+
+<section class="tint" id="results"><div class="wrap">
+  <h2>Canonicalization Results on Toys4K</h2>
+  <p class="lead">Toys4K <a class="cite" href="https://arxiv.org/abs/2101.07296" target="_blank" rel="noopener">(Stojanov et al., 2021)</a> objects of one category, each canonicalized independently. Drag to rotate all of them together.</p>
+  <div class="tabs" id="g-tabs" role="group" aria-label="Category"></div>
+  <div class="tiles" id="g-tiles"></div>
+  <div class="bar">
+    <div class="seg" id="g-rot" role="group" aria-label="Test rotation"><button type="button" aria-pressed="true">Rotation 1</button><button type="button" aria-pressed="false">Rotation 2</button><button type="button" aria-pressed="false">Rotation 3</button></div>
+    <label class="slide"><span>Input</span><input id="g-t" type="range" min="0" max="100" value="0" aria-label="From input pose to canonical pose"><span>Canonical</span></label>
+    <button class="btn" id="g-play" type="button">Canonicalize</button>
+  </div>
+  <p class="cap">Selected examples, single run.</p>
+</div></section>
+
+<section class="wrap" id="compare">
+  <h2>Comparison with Prior Methods</h2>
+  <h3 class="h first">Qualitative Comparison</h3>
+  <div class="tabs" id="c-thumbs" role="group" aria-label="Choose a comparison"></div>
+  <div class="cmp" id="c-grid"></div>
+  <p class="cap">Numbers are rotation errors, in blue when at most 30°. Results are shown after the frame alignment used in the evaluation.</p>
+  <h3 class="h">Quantitative Comparison</h3>
+  <div class="plot"><img src="assets/img/comparison.svg" loading="lazy" alt="Accuracy against the error threshold on the full Toys4K benchmark for mesh and point-cloud inputs, for our method and eight baselines."></div>
+</section>
+
+<section class="tint" id="ablation"><div class="wrap">
+  <h2>Ablation Studies</h2>
+  <h3 class="h first">Effect of Semantic Anchors on Registration</h3>
+  <div class="tabs" id="a-thumbs" role="group" aria-label="Choose a registration example"></div>
+  <div class="abl" id="a-grid"></div>
+  <p class="cap">Lines are inlier matches, in blue when consistent with the ground truth and in orange otherwise. <i>S</i><sub>geo</sub> and <i>S</i><sub>anc</sub> are the match and anchor terms of the pose score.</p>
+  <h3 class="h">Component Analysis</h3>
+  <div class="plot"><img src="assets/img/ablation.svg" loading="lazy" alt="Accuracy at each threshold for mesh and point-cloud inputs: (a) conditioning view, (b) generator, (c) registration, (d) shape guidance. The full method is the most accurate in every panel."></div>
+</div></section>
+
+<section class="wrap" id="robust">
+  <h2>Robustness to Incomplete and Sparse Inputs</h2>
+  <div class="tabs" id="r-tabs" role="group" aria-label="Object"></div>
+  <div class="rob" id="r-grid"></div>
+  <p class="cap">Top: input. Bottom: canonicalized by CANIS. Selected examples; the plot reports all test inputs.</p>
+  <div class="plot"><img src="assets/img/robustness.svg" loading="lazy" alt="Acc@45 of nine methods on complete, cut, single-view and 1,000-point inputs."></div>
+</section>
+
+<section class="tint" id="real"><div class="wrap">
+  <h2>Results on Real Scans (OmniObject3D)</h2>
+  <div class="tiles four" id="o-tiles"></div>
+  <div class="bar">
+    <label class="slide"><span>Input</span><input id="o-t" type="range" min="0" max="100" value="0" aria-label="From input pose to canonical pose for real scans"><span>Canonical</span></label>
+    <button class="btn" id="o-play" type="button">Canonicalize</button>
+  </div>
+  <p class="cap">Selected scans from OmniObject3D <a class="cite" href="https://arxiv.org/abs/2301.07525" target="_blank" rel="noopener">(Wu et al., 2023)</a>. For the hamburger and the toy plant, only the up direction is evaluated.</p>
+  <div class="plot"><img src="assets/img/realscans.svg" loading="lazy" alt="Acc@45 of nine methods on OmniObject3D scans. Our method reaches 69.4 percent on meshes and 64.6 percent on point clouds."></div>
+</div></section>
+
+<section class="wrap" id="generators">
+  <h2>Generality across Image-to-3D Generators</h2>
+  <p class="lead">The same color marks the same anchor region.</p>
+  <div class="tabs" id="x-tabs" role="group" aria-label="Object"></div>
+  <div class="xgen" id="x-grid"></div>
+</section>
+
+<section class="tint" id="matching"><div class="wrap">
+  <h2>Application: Dense Correspondence</h2>
+  <p class="lead">Correct matches reproduce the colors of the target.</p>
+  <div class="bar tight">
+    <div class="seg" id="t-m" role="group" aria-label="Matcher"><button type="button" aria-pressed="true">ULRSSM</button><button type="button" aria-pressed="false">PartField</button></div>
+    <div class="tabs" id="t-tabs" role="group" aria-label="Shape pair"></div>
+  </div>
+  <div class="tosca" id="t-grid"></div>
+  <p class="cap">Shapes are from TOSCA <a class="cite" href="https://doi.org/10.1007/978-0-387-73301-2" target="_blank" rel="noopener">(Bronstein et al., 2009)</a> and matched with ULRSSM <a class="cite" href="https://arxiv.org/abs/2304.14419" target="_blank" rel="noopener">(Cao et al., 2023)</a> or PartField <a class="cite" href="https://arxiv.org/abs/2504.11451" target="_blank" rel="noopener">(Liu et al., 2025)</a>. Numbers are normalized geodesic errors (×100).</p>
+  <div class="plot"><img src="assets/img/pck.svg" loading="lazy" alt="PCK curves on TOSCA for ULRSSM and PartField with rotated inputs and after CANIS; the unrotated shapes are shown only as a reference."></div>
+</div></section>
+
+<section class="wrap" id="limits">
+  <h2>Limitations</h2>
+  <p class="lead">Failures mainly come from views that do not reveal the up direction, or from front–back ambiguity on nearly symmetric objects.</p>
+  <div class="fails" id="f-grid"></div>
+</section>
+
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
