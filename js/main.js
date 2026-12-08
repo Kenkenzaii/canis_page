@@ -61,9 +61,8 @@ const [cases, results, meshes] = await Promise.all([json("cases"), json("results
     for (const [k, v] of Object.entries({ x1: x, y1: y, x2: cx, y2: top })) L.setAttribute(k, v);
   };
   vc.onload = async () => { const m = (await crab()).obj; m.quaternion.copy(q0); vc.show(cameraRig(m, C.cams, C.sel, vc.scene, "#f7e7c6")); };
-  const vpx = new View($("w-px"), { orbit: orb, shadow: 0.17 }); let pass = "r1";
-  const proxy = async () => vpx.show((await loadVox("crab_" + pass, C[pass].vmax)).obj);
-  vpx.onload = proxy; wire($("w-pass"), (i) => { pass = i ? "r2" : "r1"; proxy(); });
+  const vpx = new View($("w-px"), { orbit: orb, shadow: 0.17 });
+  vpx.onload = async () => vpx.show((await loadVox("crab_r1", C.r1.vmax)).obj);
 }
 
 // ------------------------------------------------------------------ semantic bridge

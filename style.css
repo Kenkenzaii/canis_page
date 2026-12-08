@@ -129,9 +129,6 @@ sup{line-height:0}
 .h+*{margin-top:16px}
 .tabs+.cmp,.tabs+.abl{margin-top:20px}
 .bar.tight{margin-bottom:0}
-.seg.small{margin-top:8px;border-width:1.5px}
-.seg.small button{min-height:34px;padding:3px 9px;font-size:14px}
-.seg.small button+button{border-left-width:1.5px}
 /* robustness */
 .rob{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:16px}
 .rob figure:nth-child(odd) .vw3{background:#f1f2f5}.rob figure:nth-child(even) .vw3{background:#e6e9f1}

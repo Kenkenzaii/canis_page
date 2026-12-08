@@ -37,14 +37,14 @@
 <main>
 <section class="tint" id="method"><div class="wrap">
   <h2>Method</h2>
-  <p class="lead">CANIS canonicalizes a 3D object without category templates by registering it to a proxy generated in a canonical orientation. It selects an informative view of the input and generates the proxy from it, guided by the input shape. The selected view links the two shapes through semantic anchors, which constrain geometric matching and yield the canonicalizing rotation.</p>
-  <figure class="paperfig"><a href="assets/img/method.webp"><img src="assets/img/method.webp" width="3008" height="1567" alt="Overview of CANIS. First pass: view selection, image-to-3D generation and anchor-gated registration give an initial pose. Second pass: shape-guided generation and registration give the refined pose. Bottom: anchor construction."></a>
+  <p class="lead">CANIS canonicalizes a 3D object without category templates by registering it to a proxy generated in a canonical orientation. It selects an informative view of the input and generates the proxy from it. The selected view links the two shapes through semantic anchors, which constrain geometric matching and yield the canonicalizing rotation.</p>
+  <figure class="paperfig"><a href="assets/img/method.webp"><img src="assets/img/method.webp" width="3008" height="1323" alt="Overview of CANIS. Top: view selection, image-to-3D generation of the canonical proxy and anchor-gated registration give the output pose. Bottom: semantic anchor construction."></a>
   <figcaption>Overview of CANIS.</figcaption></figure>
   <ol class="walk">
     <li><div class="cell c-coral"><canvas id="w-in"></canvas></div><h3>Input</h3></li>
     <li><div class="cell c-cream"><canvas id="w-views"></canvas><svg class="over" aria-hidden="true"><line id="w-link" stroke="#c8102e" stroke-width="1.5" stroke-dasharray="4 3"/></svg><img id="w-sel" src="assets/img/crab_sel.webp" alt="Image seen by the selected camera"></div><h3>View selection</h3></li>
     <li><div class="cell c-sun"><img src="assets/img/crab_sel.webp" alt="Selected view of the crab"></div><h3>Selected view <i>I</i><sup>†</sup></h3></li>
-    <li><div class="cell c-sky"><canvas id="w-px"></canvas></div><h3>Canonical proxy</h3><div class="seg small" id="w-pass" role="group" aria-label="Proxy"><button type="button" aria-pressed="true">First pass</button><button type="button" aria-pressed="false">Second pass</button></div></li>
+    <li><div class="cell c-sky"><canvas id="w-px"></canvas></div><h3>Canonical proxy</h3></li>
     <li><div class="cell c-mint"><video autoplay muted loop playsinline preload="auto" poster="assets/img/crab_out.webp" aria-label="The crab turns from its input pose to the pose estimated by CANIS"><source src="assets/video/crab_out.mp4" type="video/mp4"></video></div><h3>Output</h3></li>
   </ol>
 </div></section>
@@ -96,7 +96,7 @@
   <div class="abl" id="a-grid"></div>
   <p class="cap">Lines are inlier matches, in blue when consistent with the ground truth and in orange otherwise. <i>S</i><sub>geo</sub> and <i>S</i><sub>anc</sub> are the match and anchor terms of the pose score.</p>
   <h3 class="h">Component Analysis</h3>
-  <div class="plot"><img src="assets/img/ablation.svg" loading="lazy" alt="Accuracy at each threshold for mesh and point-cloud inputs: (a) conditioning view, (b) generator, (c) registration, (d) shape guidance. The full method is the most accurate in every panel."></div>
+  <div class="plot"><img src="assets/img/ablation.svg" loading="lazy" alt="Accuracy at each threshold for mesh and point-cloud inputs: (a) conditioning view, (b) generator, (c) registration. The full method is the most accurate on meshes in every panel; on point clouds the anchor term alone is within 0.4 points of it."></div>
 </div></section>
 
 <section class="wrap" id="robust">
